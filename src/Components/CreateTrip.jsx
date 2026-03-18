@@ -48,6 +48,7 @@ function CreateTrip() {
         const prompt = AiPrompt.replace("{location}", Formdata.place).replace("{days}", Formdata.days).replace("{traveller}", Formdata.traveller).replace("{budget}", Formdata.budget).replace("{days}", Formdata.days);
         toast.success("Submitted Successfully! 🚀", { position: "bottom-right" });
         const res = await chatSession.sendMessage(prompt);
+        console.log(res);
         const result = JSON.parse(res.response.candidates[0].content.parts[0].text);
         setLoad(false);
         saveData(result);
