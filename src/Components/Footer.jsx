@@ -23,8 +23,8 @@ const Footer = () => {
             <NavLink to="/contact" className="hover:text-gray-300">
               Contact
             </NavLink>
-            <NavLink to="/terms" className="hover:text-gray-300">
-              Terms of Service
+            <NavLink to="/Privacy" className="hover:text-gray-300">
+              Privacy Policy
             </NavLink>
           </div>
           <div className="flex space-x-4 mt-4 sm:mt-0">

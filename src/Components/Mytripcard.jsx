@@ -6,13 +6,14 @@ function Mytripcard({ trip }) {
 
   const [imageurl, setimageurl] = useState()
 
-  useEffect(() => {
-    const fetchImage = async () => {
-      const url = await GetPhoto(trip.userInput.place);
-      setimageurl(url)
-    };
-    fetchImage();
-  }, [trip])
+useEffect(() => {
+  const fetchImage = async () => {
+    const url = await GetPhoto(trip.userInput.place);
+    setimageurl(url);
+  };
+
+  fetchImage();
+}, [trip.userInput.place]);
 
 
   return (

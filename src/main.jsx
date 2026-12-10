@@ -10,6 +10,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import ViewTrip from './Components/ViewTrip/viewtrip.jsx'
 import Mytrip from './Components/mytrip.jsx'
 import ProfilePage from './Components/ProfilePage.jsx'
+import PrivacyPolicy from './Components/PrivacyPolicy.jsx'
 
 
 
@@ -37,6 +38,10 @@ const route = createBrowserRouter([
       {
         path: '/myprofile',
         element: <ProfilePage />,
+      },
+      {
+        path: '/privacy',
+        element: <PrivacyPolicy />,
       },
       {
         path: '*',

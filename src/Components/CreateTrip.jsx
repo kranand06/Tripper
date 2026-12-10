@@ -1,9 +1,9 @@
 import { useState, useContext } from "react"
-import GooglePlacesAutocomplete from "react-google-places-autocomplete"
 import Budget, { Traveller, AiPrompt } from "./helper.js"
+import PlaceAutocomplete from "./PlaceAutocomplete.jsx";
 import Button from '@mui/material/Button';
 import { ToastContainer, toast } from 'react-toastify';
-import chatSession from "./AIModal.js";
+import generateTravelPlan from "./AIModal.js";
 import { AiOutlineLoading } from "react-icons/ai";
 import { MdOutlineAirplanemodeActive } from "react-icons/md";
 import Signin from "./Signin";
@@ -17,8 +17,8 @@ import { useNavigate } from "react-router-dom";
 
 
 function CreateTrip() {
-    const [destination, setDestination] = useState();
-    const [Formdata, setFormdata] = useState([]);
+    const [destination, setDestination] = useState(null);
+    const [Formdata, setFormdata] = useState({});
     const [Load, setLoad] = useState(false);
     const value = useContext(UserContext);
 
@@ -33,26 +33,56 @@ function CreateTrip() {
 
 
     const handleSubmit = async () => {
-
         const user = localStorage.getItem("user");
+
         if (!user) {
             value.setOpen(true);
             return;
         }
 
-        if (!Formdata.place || !Formdata.days || !Formdata.budget || !Formdata.traveller) {
-            toast.error("Please fill all the fields! 🥲", { position: "bottom-right" });
+        if (
+            !Formdata.place ||
+            !Formdata.days ||
+            !Formdata.budget ||
+            !Formdata.traveller
+        ) {
+            toast.error("Please fill all the fields! 🥲", {
+                position: "bottom-right"
+            });
             return;
         }
-        setLoad(true);
-        const prompt = AiPrompt.replace("{location}", Formdata.place).replace("{days}", Formdata.days).replace("{traveller}", Formdata.traveller).replace("{budget}", Formdata.budget).replace("{days}", Formdata.days);
-        toast.success("Submitted Successfully! 🚀", { position: "bottom-right" });
-        const res = await chatSession.sendMessage(prompt);
-        console.log(res);
-        const result = JSON.parse(res.response.candidates[0].content.parts[0].text);
-        setLoad(false);
-        saveData(result);
-    }
+
+        try {
+            setLoad(true);
+
+            const result = await generateTravelPlan({
+                location: Formdata.place,
+                duration: Number(Formdata.days),
+                budget: Formdata.budget,
+                traveler: Formdata.traveller
+            });
+
+            console.log("Generated Travel Plan:", result);
+
+            saveData(result);
+
+            toast.success("Travel Plan Generated Successfully! 🚀", {
+                position: "bottom-right"
+            });
+
+        } catch (error) {
+            console.error("Travel Plan Generation Error:", error);
+
+            toast.error(
+                error.message || "Failed to generate travel plan!",
+                { position: "bottom-right" }
+            );
+
+        } finally {
+            setLoad(false);
+        }
+    };
+
 
     const saveData = async (data) => {
         setLoad(true);
@@ -83,22 +113,21 @@ function CreateTrip() {
                     </p>
                 </div>
                 <div className="flex flex-col gap-10 mt-14">
+
                     <div>
                         <h2 className="text-lg sm:text-xl font-medium my-4">
-                            What is Destination of choice ?  🌍
+                            What is Destination of choice? 🌍
                         </h2>
-                        <GooglePlacesAutocomplete
-                            apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}
-                            selectProps={{
-                                destination,
-                                onChange: (e) => {
-                                    setDestination(e)
-                                    handleInput("place", e.label)
-                                }
+
+                        <PlaceAutocomplete
+                            value={destination}
+                            onChange={(value) => {
+                                setDestination(value);
+                                handleInput("place", value?.label || "");
                             }}
                         />
-
                     </div>
+
 
                     <div>
                         <h2 className="text-lg sm:text-xl font-medium my-4">
